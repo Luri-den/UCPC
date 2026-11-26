@@ -24,37 +24,37 @@
   body.ed .eg-help{margin-left:auto!important;flex:none;padding:5px 14px!important;background:var(--card);border:1px solid var(--line-strong);border-radius:999px;font-weight:600;font-size:13px}
   body.ed .ed-actions{flex-wrap:wrap;gap:6px} body.ed .ed-actions>button{white-space:nowrap;padding:8px 12px}
   .eg-q{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;padding:0!important;border:1.5px solid var(--line-strong,#c9c2b4)!important;border-radius:50%!important;background:var(--card,#fff)!important;color:var(--muted,#6b6459)!important;font:800 11px/1 var(--font,system-ui)!important;vertical-align:1px;cursor:pointer;min-height:0!important;width:20px!important}
-  .eg-q:hover,.eg-q[aria-expanded="true"]{border-color:var(--accent)!important;color:var(--accent)!important}
-  .eg-qhelp{margin:4px 0 8px;padding:9px 11px;border-radius:10px;border-left:3px solid var(--accent);background:var(--tint,#eef5f3);font-size:12.5px;line-height:1.5;color:var(--ink,#1f1b16);font-weight:400}
+  .eg-q:hover,.eg-q[aria-expanded="true"]{border-color:var(--eg-accent)!important;color:var(--eg-accent)!important}
+  .eg-qhelp{margin:4px 0 8px;padding:9px 11px;border-radius:10px;border-left:3px solid var(--eg-accent);background:var(--tint,#eef5f3);font-size:12.5px;line-height:1.5;color:var(--ink,#1f1b16);font-weight:400}
   .eg-teach{display:flex;gap:12px;align-items:center;margin:8px 0;padding:12px;border:1.5px dashed var(--line-strong,#c9c2b4);border-radius:14px;background:var(--card,#fff)}
   .eg-teach svg{flex:none} .eg-teach b{display:block;margin-bottom:3px} .eg-teach p{margin:0;font-size:12.5px;color:var(--muted,#6b6459);line-height:1.45}
   .eg-card{position:absolute;z-index:40;right:14px;top:14px;width:min(380px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--card,#fff);color:var(--ink,#1f1b16);border-radius:20px;box-shadow:0 14px 40px rgba(31,27,22,.22);padding:16px 18px 14px;font:14px/1.5 var(--font,system-ui);animation:egPop .22s cubic-bezier(.2,.8,.2,1)}
   .eg-card[hidden]{display:none}
-  .eg-part{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--accent)}
-  .eg-bar{height:5px;border-radius:9px;background:#ebe7dd;margin:6px 34px 10px 0;overflow:hidden} .eg-bar span{display:block;height:100%;background:var(--accent);transition:width .3s}
+  .eg-part{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--eg-accent)}
+  .eg-bar{height:5px;border-radius:9px;background:#ebe7dd;margin:6px 34px 10px 0;overflow:hidden} .eg-bar span{display:block;height:100%;background:var(--eg-accent);transition:width .3s}
   .eg-card h2{margin:0 0 6px;font-size:18px;font-weight:800;letter-spacing:-.01em}
   .eg-card p{margin:0 0 8px} .eg-card ul{margin:0 0 10px;padding-left:20px} .eg-card li{margin-bottom:3px}
   .eg-do{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:var(--tint,#eef5f3)}
   .eg-do .tick{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-strong,#c9c2b4);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;margin-top:1px}
-  .eg-do.done .tick{background:var(--accent);border-color:var(--accent)} .eg-do.done b{text-decoration:line-through;color:var(--muted)}
+  .eg-do.done .tick{background:var(--eg-accent);border-color:var(--eg-accent)} .eg-do.done b{text-decoration:line-through;color:var(--muted)}
   .eg-x{position:absolute;top:10px;right:10px;width:34px;height:34px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;font-size:20px!important;color:var(--muted)!important;cursor:pointer}
   .eg-x:hover{background:#ebe7dd!important}
   .eg-foot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap} .eg-foot .grow{flex:1}
   .eg-card button.eg-b,.eg-modal button.eg-b,.eg-bubble button.eg-b{padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong,#c9c2b4);background:var(--card,#fff);color:var(--ink);font:600 13.5px var(--font,system-ui);cursor:pointer;min-height:38px}
-  button.eg-b.go{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important}
+  button.eg-b.go{background:var(--eg-accent)!important;border-color:var(--eg-accent)!important;color:#fff!important}
   button.eg-b.quiet{border-color:transparent;color:var(--muted)}
-  .eg-ring{position:fixed;z-index:2147483001;border-radius:12px;box-shadow:0 0 0 4px var(--accent),0 0 0 9999px rgba(20,18,15,.28);pointer-events:none;animation:egPulse 1.4s ease-in-out infinite;transition:all .2s}
-  @keyframes egPulse{50%{box-shadow:0 0 0 8px var(--accent),0 0 0 9999px rgba(20,18,15,.28)}}
+  .eg-ring{position:fixed;z-index:2147483001;border-radius:12px;box-shadow:0 0 0 4px var(--eg-accent),0 0 0 9999px rgba(20,18,15,.28);pointer-events:none;animation:egPulse 1.4s ease-in-out infinite;transition:all .2s}
+  @keyframes egPulse{50%{box-shadow:0 0 0 8px var(--eg-accent),0 0 0 9999px rgba(20,18,15,.28)}}
   .eg-bubble{position:fixed;z-index:2147483002;background:var(--card,#fff);border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(31,27,22,.25);font:14px/1.45 var(--font,system-ui);color:var(--ink)}
   .eg-bubble p{margin:6px 0 10px} .eg-bubble .row{display:flex;gap:6px;justify-content:flex-end}
   .eg-gs{position:absolute;z-index:6;left:12px;bottom:12px;width:260px;background:var(--card,#fff);border-radius:16px;box-shadow:0 10px 30px rgba(31,27,22,.18);overflow:hidden;font:13.5px/1.4 var(--font,system-ui)}
   .eg-gs-head{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px 7px;border:0;background:none;font:inherit;cursor:pointer;text-align:left;color:var(--ink)}
-  .eg-gs-head b{flex:1} .eg-gs-n{font-size:12px;font-weight:800;color:var(--accent)}
-  .eg-gs-bar{height:4px;margin:0 14px 6px;background:#ebe7dd;border-radius:9px;overflow:hidden} .eg-gs-bar span{display:block;height:100%;background:var(--accent)}
+  .eg-gs-head b{flex:1} .eg-gs-n{font-size:12px;font-weight:800;color:var(--eg-accent)}
+  .eg-gs-bar{height:4px;margin:0 14px 6px;background:#ebe7dd;border-radius:9px;overflow:hidden} .eg-gs-bar span{display:block;height:100%;background:var(--eg-accent)}
   .eg-gs ul{list-style:none;margin:0;padding:2px 10px 4px} .eg-gs li{display:flex;align-items:center;gap:8px;padding:4px}
   .eg-gs li span.t{flex:1} .eg-gs li.done span.t{color:var(--muted);text-decoration:line-through}
   .eg-gs .tick{width:19px;height:19px;flex:none;border-radius:50%;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:11px;font-weight:900;color:#fff}
-  .eg-gs li.done .tick{background:var(--accent);border-color:var(--accent)}
+  .eg-gs li.done .tick{background:var(--eg-accent);border-color:var(--eg-accent)}
   .eg-gs li button{padding:3px 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);font:600 12px var(--font);cursor:pointer;min-height:28px}
   .eg-gs .hide{display:block;margin:0 14px 10px auto;border:0;background:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer}
   body.eg-touring .eg-gs{display:none}
@@ -68,11 +68,23 @@
   .eg-gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0} .eg-gloss dt{font-weight:800} .eg-gloss dd{margin:0;color:var(--muted)}
   .eg-search{width:100%;padding:9px 14px;border:1px solid var(--line-strong);border-radius:999px;font:inherit;margin-bottom:10px}
   .eg-pub li{margin:4px 0}
+  button.eg-nudge{animation:egNudge 1.2s ease-in-out infinite}
+  @keyframes egNudge{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--eg-accent) 30%,transparent)}}
   @keyframes egPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
   @media (max-width:700px){body.ed .top{grid-template-columns:1fr!important} body.ed .ed-brand{display:flex} body.ed .ed-actions{flex-wrap:wrap} body.ed .ed-actions>button{min-height:40px!important;padding:8px 12px!important}}
   @media (max-width:700px){.eg-card{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:60%}.eg-gs{left:8px;right:8px;width:auto;bottom:8px}.eg-gloss{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){.eg-ring,.eg-card,.eg-modal{animation:none}}
   ` }));
+
+  // the guide's color: the map's theme color when it's a usable color, otherwise the standard teal,
+  // so buttons like Next can never turn invisible
+  function egColor() {
+    let a = "";
+    try { a = (typeof S !== "undefined" && S && S.colors && S.colors.accent) || getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(); } catch (e) { /* fine */ }
+    if (a && !/^#/.test(a) && /^[0-9a-f]{6}$/i.test(a)) a = "#" + a;
+    document.documentElement.style.setProperty("--eg-accent", a && CSS.supports("color", a) ? a : "#01796F");
+  }
+  egColor();
 
   /* ---------- finding things on the page ---------- */
   const pane = id => document.getElementById(id);
@@ -169,10 +181,10 @@
     const s = STEPS[at], partNo = PARTS.indexOf(s.part), task = s.task && s.task();
     const done = task ? !!task[1]() : false;
     if (!card) { card = mk("div", { className: "eg-card", role: "dialog" }); card.setAttribute("aria-label", "Tutorial"); pane("map").append(card); }
-    card.hidden = false; document.body.classList.add("eg-touring");
+    card.hidden = false; document.body.classList.add("eg-touring"); egColor();
     card.innerHTML = '<button type="button" class="eg-x" aria-label="Close the tutorial">×</button><div class="eg-part">Part ' + (partNo + 1) + " of " + PARTS.length + " · " + esc(s.part) + '</div><div class="eg-bar"><span style="width:' + Math.round((at + 1) / STEPS.length * 100) + '%"></span></div>' +
       "<h2>" + esc(s.title) + "</h2>" + s.body() +
-      (task ? '<div class="eg-do' + (done ? " done" : "") + '"><span class="tick">' + (done ? "✓" : "") + "</span><div><b>" + esc(task[0]) + "</b>" + (done ? "<br><small>Done.</small>" : "") + "</div></div>" : "") +
+      (task ? '<div class="eg-do' + (done ? " done" : "") + '"><span class="tick">' + (done ? "✓" : "") + "</span><div><b>" + esc(task[0]) + "</b>" + (done ? "<br><small>Done. Moving on…</small>" : "") + "</div></div>" : "") +
       '<div class="eg-foot">' + (task && task[2] || s.show ? '<button type="button" class="eg-b" data-show>Show Me</button>' : "") + '<span class="grow"></span>' +
       (at ? '<button type="button" class="eg-b" data-back>Back</button>' : "") +
       '<button type="button" class="eg-b go" data-next>' + (at === STEPS.length - 1 ? "Finish" : task && !done ? "Skip" : "Next") + "</button></div>";
@@ -180,12 +192,21 @@
     const sm = card.querySelector("[data-show]"); if (sm) sm.onclick = () => showMe(task && task[2] || s.show);
     const bk = card.querySelector("[data-back]"); if (bk) bk.onclick = () => go(-1);
     card.querySelector("[data-next]").onclick = () => { if (at === STEPS.length - 1) { closeTour(true); return; } go(1); };
-    card._done = done;
+    card._done = done; if (done && !card._doneAt) card._doneAt = Date.now();
+    if (done) { const nx = card.querySelector("[data-next]"); if (nx && at < STEPS.length - 1) nx.classList.add("eg-nudge"); }
   }
   function go(d) { at = Math.max(0, Math.min(STEPS.length - 1, at + d)); store.set("at", at); drawCard(); }
   function openTour(step) {
     at = Math.max(0, Math.min(STEPS.length - 1, step || 0)); store.set("at", at); drawCard();
-    clearInterval(poll); poll = setInterval(() => { if (!tourOpen()) return; const s = STEPS[at], t = s.task && s.task(); const d = t ? !!t[1]() : false; if (d !== card._done) drawCard(); }, 700);
+    clearInterval(poll); poll = setInterval(() => {
+      if (!tourOpen()) return;
+      const s = STEPS[at], t = s.task && s.task(); const d = t ? !!t[1]() : false;
+      if (d !== card._done) { drawCard(); card._doneAt = d ? Date.now() : 0; return; }
+      // done: move on by itself after a moment, but never while someone is still typing in a field
+      const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.closest("aside");
+      if (d && at < STEPS.length - 1 && card._doneAt && Date.now() - card._doneAt > 1600 && !typing) { card._doneAt = 0; go(1); }
+      if (d && typing) card._doneAt = Date.now();
+    }, 700);
   }
   function closeTour(finished) {
     if (card) card.hidden = true; clearInterval(poll); document.body.classList.remove("eg-touring");
@@ -246,6 +267,7 @@
     let box = document.querySelector(".eg-gs");
     if (store.get("gs_hidden", 0) || !G().ready) { if (box) box.remove(); gsKey = ""; return; }
     if (!box) { box = mk("div", { className: "eg-gs" }); pane("map").append(box); }
+    egColor();
     const n = GS.filter(g => g[1]()).length, folded = !!store.get("gs_folded", innerWidth <= 700 ? 1 : 0), all = n === GS.length;
     const key = n + "|" + folded + "|" + G().ints.length; if (key === gsKey) return; gsKey = key;
     box.innerHTML = '<button type="button" class="eg-gs-head" aria-expanded="' + !folded + '"><b>' + (all ? "All Done" : "Getting Started") + '</b><span class="eg-gs-n">' + n + " of " + GS.length + "</span><span>" + (folded ? "▸" : "▾") + '</span></button><div class="eg-gs-bar"><span style="width:' + Math.round(n / GS.length * 100) + '%"></span></div>' +
@@ -304,9 +326,9 @@
   }
   const art = body => '<svg viewBox="0 0 72 54" width="72" height="54" aria-hidden="true">' + body + "</svg>";
   const TEACH = {
-    cems: ["No cemeteries yet", "Press <b>+ Add Cemetery</b> below, then click the map where it is. Or open your map files from <b>File</b> if you already have a list.", art('<rect x="4" y="6" width="64" height="42" rx="8" fill="#eef5f3"/><circle cx="36" cy="27" r="9" fill="var(--accent)"/><circle cx="36" cy="27" r="9" fill="none" stroke="#fff" stroke-width="2"/>')],
+    cems: ["No cemeteries yet", "Press <b>+ Add Cemetery</b> below, then click the map where it is. Or open your map files from <b>File</b> if you already have a list.", art('<rect x="4" y="6" width="64" height="42" rx="8" fill="#eef5f3"/><circle cx="36" cy="27" r="9" fill="var(--eg-accent)"/><circle cx="36" cy="27" r="9" fill="none" stroke="#fff" stroke-width="2"/>')],
     graves: ["No graves recorded here yet", "Press <b>+ Add Grave</b>, then click where the stone stands. People on one stone share its Marker ID.", art('<rect x="4" y="6" width="64" height="42" rx="8" fill="#eef5f3"/><circle cx="24" cy="27" r="6" fill="#3f3528"/><circle cx="40" cy="27" r="6" fill="none" stroke="#3f3528" stroke-width="3"/><rect x="50" y="21" width="12" height="12" fill="#3f3528"/>')],
-    pick: ["Pick a cemetery first", "Graves belong to a cemetery. Pick one on the <b>Cemeteries</b> tab (or click its dot on the map), then come back here.", art('<rect x="4" y="6" width="64" height="42" rx="8" fill="#eef5f3"/><path d="M22 30l8 8 18-18" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linecap="round"/>')],
+    pick: ["Pick a cemetery first", "Graves belong to a cemetery. Pick one on the <b>Cemeteries</b> tab (or click its dot on the map), then come back here.", art('<rect x="4" y="6" width="64" height="42" rx="8" fill="#eef5f3"/><path d="M22 30l8 8 18-18" stroke="var(--eg-accent)" stroke-width="5" fill="none" stroke-linecap="round"/>')],
     overlays: ["No old maps yet", "Press <b>+ Add Overlay</b> and pick a scan of an old county map or plat, then drag its corners until the roads line up.", art('<rect x="8" y="8" width="56" height="38" rx="3" fill="#e8dcc4"/><path d="M8 22h56M8 34h56M26 8v38M46 8v38" stroke="#b49c74" stroke-width="1.5"/>')]
   };
   function teach(where, key, before) {
@@ -364,15 +386,18 @@
   if (msgEl) new MutationObserver(() => { if (/^Published/.test(msgEl.textContent.trim())) { store.set("published", 1); gsKey = ""; checklist(); } }).observe(msgEl, { childList: true, characterData: true, subtree: true });
 
   /* ---------- start-up: the tutorial opens by itself on a first visit or a map with nothing in it ---------- */
+  const nb = document.getElementById("new"); if (nb) nb.addEventListener("click", () => { later = false; try { sessionStorage.removeItem("edguide:later"); } catch (e) { /* fine */ } }, true);
   window.EditorGuide = { openTour, closeTour, openHelp, showMe, checklist, steps: STEPS, parts: PARTS };
   let later = false; try { later = !!sessionStorage.getItem("edguide:later"); } catch (e) { /* fine */ }
-  let started = false; const t0 = Date.now();
-  const boot = setInterval(() => {
-    decorate(); checklist();
-    if (started || later) return;
+  let firstVisitDone = false, wasEmpty = false; const t0 = Date.now();
+  setInterval(() => {
     const g = G();
-    if (!g.ready && Date.now() - t0 > 4000 && !store.get("done", 0)) { started = true; openTour(store.get("at", 0)); return; }
-    if (g.ready && !g.cems.length && !g.ints.length) { started = true; openTour(Math.max(1, store.get("at", 1))); }
+    if (!firstVisitDone && !later && !g.ready && Date.now() - t0 > 4000 && !store.get("done", 0)) { firstVisitDone = true; openTour(store.get("at", 0)); return; }
+    if (g.ready) firstVisitDone = true;
+    // a map with nothing in it (a New County, or one just emptied): open the tutorial at Name the Map
+    const empty = g.ready && !g.cems.length && !g.ints.length;
+    if (empty && !wasEmpty && !tourOpen()) { openTour(1); }
+    wasEmpty = empty;
   }, 800);
-  setTimeout(() => clearInterval(boot), 60000);
+  setTimeout(() => { decorate(); checklist(); }, 300);
 })();
