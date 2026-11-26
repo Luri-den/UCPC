@@ -70,6 +70,8 @@
   .eg-pub li{margin:4px 0}
   button.eg-nudge{animation:egNudge 1.2s ease-in-out infinite}
   @keyframes egNudge{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--eg-accent) 30%,transparent)}}
+  .eg-missing{margin-top:8px;padding:9px 11px;border-radius:10px;background:#fdecec;color:#7a1f1f;font-size:12.5px;line-height:1.45}
+  .eg-missing code{font-weight:700}
   @keyframes egPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
   @media (max-width:700px){body.ed .top{grid-template-columns:1fr!important} body.ed .ed-brand{display:flex} body.ed .ed-actions{flex-wrap:wrap} body.ed .ed-actions>button{min-height:40px!important;padding:8px 12px!important}}
   @media (max-width:700px){.eg-card{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:60%}.eg-gs{left:8px;right:8px;width:auto;bottom:8px}.eg-gloss{grid-template-columns:1fr}}
@@ -211,7 +213,7 @@
   function closeTour(finished) {
     if (card) card.hidden = true; clearInterval(poll); document.body.classList.remove("eg-touring");
     document.querySelectorAll(".eg-ring,.eg-bubble").forEach(x => x.remove());
-    if (finished) { store.set("done", 1); store.set("at", null); say("All set. Press Help any time."); }
+    if (finished) { store.set("done", 1); store.set("at", null); }
     else { try { sessionStorage.setItem("edguide:later", "1"); } catch (e) { /* fine */ } }
     checklist();
   }
@@ -384,6 +386,26 @@
   // notice a finished publish (the editor says "Published" in its message line)
   const msgEl = pane("msg");
   if (msgEl) new MutationObserver(() => { if (/^Published/.test(msgEl.textContent.trim())) { store.set("published", 1); gsKey = ""; checklist(); } }).observe(msgEl, { childList: true, characterData: true, subtree: true });
+
+  /* ---------- missing pieces: say which file didn't load, where the missing tool would be ---------- */
+  function missing() {
+    const out = [];
+    if (!window.GHPublish || !document.querySelector(".ed-publish")) out.push(["publish.js", "Publish (and its ⚙ settings)"]);
+    const inb = pane("inb");
+    if (inb && ![...inb.children].some(x => !x.classList.contains("eg-teach"))) out.push(["inbox-tab.js", "the Review tab"]);
+    const qst = pane("qst");
+    if (qst && !qst.children.length) out.push(["questions-tab.js", "Setup → Survey Questions"]);
+    if (!window.DataCheck) out.push(["data-check.js", "File → Check Data"]);
+    return out;
+  }
+  function warnMissing() {
+    const m = missing(); let bar = document.querySelector(".eg-missing");
+    if (!m.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = mk("div", { className: "eg-missing", role: "alert" }); const top = document.querySelector(".top"); if (top) top.append(bar); }
+    bar.innerHTML = "<b>Part of the editor didn't load.</b> " + m.map(([f, what]) => esc(what) + " needs <code>" + esc(f) + "</code>").join("; ") + ". Upload " + (m.length > 1 ? "those files" : "that file") + " to the same folder as editor.html, then reload.";
+    m.forEach(([f]) => { if (f === "inbox-tab.js") { const inb = pane("inb"); if (inb && !inb.querySelector(".eg-teach")) { const b = mk("div", { className: "eg-teach" }); b.innerHTML = "<div><b>The Review tab didn't load</b><p>It needs <code>inbox-tab.js</code> in the same folder as editor.html. Upload it, then reload this page.</p></div>"; inb.append(b); } } });
+  }
+  setTimeout(warnMissing, 2500); setTimeout(warnMissing, 6000);
 
   /* ---------- start-up: the tutorial opens by itself on a first visit or a map with nothing in it ---------- */
   const nb = document.getElementById("new"); if (nb) nb.addEventListener("click", () => { later = false; try { sessionStorage.removeItem("edguide:later"); } catch (e) { /* fine */ } }, true);
