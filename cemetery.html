@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+<link rel="icon" href="icon-192.png">
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+
+>
+
+<title>Cemetery Details</title>
+
+<script>try { if (localStorage.getItem("theme") === "night") { document.documentElement.dataset.theme = "night"; } } catch (e) {} if (window.self !== window.top) { document.documentElement.classList.add("in-frame"); }</script>
+<style>
+:root{
+  --accent:#01796F; --accent-dark:#015851; --accent-tint:#d7ebe8; --on-accent:#fff; --accent-text:var(--accent);
+  --bg:#f4f2ec; --line:#dedbd2; --line-strong:#c9c4b8;
+  --text:#22262a; --text-muted:#5d646b; --text-soft:#80868c;
+  --surface:rgba(255,255,255,.86); --surface-solid:#fff; --surface-2:#f2f1ec; --surface-3:#e9e7e0;
+  --shadow:0 10px 30px rgba(16,24,32,.10),0 2px 6px rgba(16,24,32,.06); --shadow-sm:0 2px 10px rgba(16,24,32,.12);
+  --r-sm:12px; --r-md:18px; --r-lg:24px; --r-pill:999px; --ease:cubic-bezier(.2,.8,.2,1);
+  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+html[data-theme="night"]{
+  --bg:#101315; --line:#2a3035; --line-strong:#3a4248;
+  --text:#e9edf0; --text-muted:#a7b0b7; --text-soft:#7f8a92;
+  --surface:rgba(24,28,31,.86); --surface-solid:#1a1e21; --surface-2:#22272b; --surface-3:#2b3136;
+  --shadow:0 12px 34px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4); --shadow-sm:0 2px 12px rgba(0,0,0,.5);
+  --accent-text:#5fd1c4; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0;font-family:var(--font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{background:var(--bg);color:var(--text)}
+a{color:var(--accent-text)}
+button{font-family:var(--font);transition:background-color .15s,color .15s,box-shadow .15s,transform .1s}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+/* ---------- the record page: a hero header, then cards ---------- */
+header{position:relative;padding:calc(28px + var(--safe-top)) 24px 30px;color:var(--on-accent);
+  background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 70%,#fff) 0%,var(--accent) 45%,var(--accent-dark) 100%)}
+html[data-theme="night"] header{background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--accent) 55%,#1a1e21) 0%,color-mix(in srgb,var(--accent) 45%,#101315) 60%,#101315 100%)}
+header h1{max-width:1000px;margin:0 auto;padding:0 18px;font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+header h1::before{content:"Cemetery Record";display:block;margin-bottom:8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+main{max-width:1000px;margin:-14px auto 0;padding:0 16px calc(32px + var(--safe-bottom));position:relative}
+section{background:var(--surface-solid);padding:20px 22px;margin-bottom:14px;border-radius:var(--r-lg);box-shadow:var(--shadow);animation:rise .35s var(--ease) both}
+section:nth-child(2){animation-delay:.05s} section:nth-child(3){animation-delay:.1s}
+h2{margin:0 0 14px;padding:0;border:0;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text-soft)}
+.field{display:grid;grid-template-columns:minmax(120px,32%) 1fr;column-gap:14px;align-items:baseline;padding:9px 0;margin:0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.field:last-child{border-bottom:0}
+.label{font-weight:700;font-size:13px;color:var(--text-muted)}
+.person-name{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.person-name-left{display:flex;align-items:center;gap:8px}
+.veteran-icon,.pioneer-icon{width:26px;height:26px;margin:0;object-fit:contain}
+.veteran-details{margin-top:4px;color:var(--text-muted)}
+.interment{padding:16px 0;border-bottom:1px solid var(--line)}
+.interment:first-child{padding-top:4px}
+.interment:last-child{border-bottom:0;padding-bottom:4px}
+.interment .field{padding:5px 0;border-bottom:0;font-size:14.5px}
+.interment-with-photo{display:flex;align-items:flex-start;gap:16px}
+.interment-details{flex:1;min-width:0}
+.grave-list-photo{width:110px;height:140px;object-fit:cover;flex-shrink:0;border:0;border-radius:var(--r-sm);box-shadow:var(--shadow-sm);cursor:zoom-in;background:var(--surface-2);transition:transform .15s var(--ease)}
+@media (hover:hover){.grave-list-photo:hover{transform:scale(1.03)}}
+.photo-gallery{display:flex;flex-wrap:wrap;gap:12px}
+.cemetery-photo{height:150px;width:auto;max-width:100%;object-fit:cover;border:0;border-radius:var(--r-md);box-shadow:var(--shadow-sm);cursor:zoom-in;background:var(--surface-2);transition:transform .15s var(--ease)}
+@media (hover:hover){.cemetery-photo:hover{transform:scale(1.02)}}
+.error{color:#d14343;font-weight:700}
+.photo-lightbox{display:none;position:fixed;z-index:9999;inset:0;background:rgba(8,10,12,.92);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;cursor:zoom-out;animation:fade .2s}
+.photo-lightbox img{max-width:95%;max-height:95%;object-fit:contain;border-radius:var(--r-sm);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+/* inside the map's record viewer, the page sits in a frame: tighten it */
+html.in-frame header{padding-top:24px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (max-width:600px){
+  header{padding:calc(22px + var(--safe-top)) 18px 26px}
+  main{padding:0 10px calc(24px + var(--safe-bottom))}
+  section{padding:16px;border-radius:20px}
+  .field{grid-template-columns:minmax(104px,36%) 1fr}
+  header h1{padding:0}
+  .interment .field{grid-template-columns:minmax(92px,34%) 1fr}
+  .grave-list-photo{width:84px;height:108px}
+  .interment-with-photo{gap:12px}
+  .cemetery-photo{height:120px}
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- ============================================================
+     PAGE HEADER
+     ============================================================ -->
+
+<header>
+
+
+<h1 id="cemetery-name">
+    Cemetery
+</h1>
+
+
+</header>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+
+<main>
+
+
+<!-- ========================================================
+     CEMETERY INFORMATION
+     ======================================================== -->
+
+<section>
+
+    <h2>
+        Cemetery Information
+    </h2>
+
+    <div id="cemetery-information">
+        Loading...
+    </div>
+
+</section>
+
+
+<!-- ========================================================
+     CEMETERY PHOTOS
+     ======================================================== -->
+
+<section>
+
+    <h2>
+        Cemetery Photos
+    </h2>
+
+    <div
+        id="cemetery-photos"
+        class="photo-gallery"
+    >
+        Loading...
+    </div>
+
+</section>
+
+
+<!-- ========================================================
+     INTERMENTS
+     ======================================================== -->
+
+<section>
+
+    <h2>
+        Interments
+    </h2>
+
+    <div id="interments">
+        Loading...
+    </div>
+
+</section>
+
+
+</main>
+
+<!-- ============================================================
+     PHOTO LIGHTBOX
+     ============================================================ -->
+
+<div
+    id="photo-lightbox"
+    class="photo-lightbox"
+>
+
+
+<img
+    id="lightbox-image"
+    src=""
+    alt="Expanded cemetery photograph"
+>
+
+
+</div>
+
+<!-- ============================================================
+     PAPAPARSE
+     ============================================================ -->
+
+<script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js"></script>
+
+<script>
+
+
+// ============================================================
+// CSV FILE LOCATIONS
+// ============================================================
+
+const SET = (function () {   // settings.json, written by the editor. A copy is kept on this device for when there is no signal.
+    const KEEP = "settings-copy:" + new URL("settings.json", document.baseURI).pathname;
+    try {
+        const x = new XMLHttpRequest();
+        x.open("GET", new URL("settings.json", document.baseURI).href, false);
+        x.send();
+        if (x.status === 200) { const j = JSON.parse(x.responseText); try { localStorage.setItem(KEEP, x.responseText); } catch (e) {} return j; }
+    } catch (e) { /* offline, or no settings file */ }
+    try { const t = localStorage.getItem(KEEP); if (t) { return JSON.parse(t); } } catch (e) {}
+    return {};
+})();
+
+// the map's theme color and Day or Night, so this page matches it
+(function () {
+    function mix(hex, to, amt) { const c = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); }); return "#" + c.map(function (v) { return Math.round(v + (to - v) * amt).toString(16).padStart(2, "0"); }).join(""); }
+    const a = SET && SET.colors && /^#[0-9a-f]{6}$/i.test(SET.colors.accent || "") ? SET.colors.accent : null;
+    if (a) { const r = document.documentElement.style; r.setProperty("--accent", a); r.setProperty("--accent-dark", mix(a, 0, 0.25)); r.setProperty("--accent-tint", mix(a, 255, 0.85)); }
+    addEventListener("storage", function (e) { if (e.key === "theme") { document.documentElement.dataset.theme = e.newValue === "night" ? "night" : "day"; } });
+})();
+const SET_FILES = Object.assign({ cemeteries: "cemlist.csv", interments: "interments.csv" }, SET.files || {});
+const SET_PATHS = (function () {
+    const d = { cemeteries: "photos/", graves: "photos/gravepics/", base: "" }, p = SET.paths || {}, o = {};
+    ["cemeteries", "graves"].forEach(function (k) { const v = String(p[k] || d[k]).trim().replace(/^\/+/, "").replace(/\/+$/, ""); o[k] = v && v.split("/").indexOf("..") < 0 ? v + "/" : d[k]; });
+    o.base = String(p.base || "").trim().replace(/\/+$/, ""); if (o.base) { o.base += "/"; }
+    return o;
+})();
+
+const CEMETERY_CSV_PATH =
+    new URL(
+        SET_FILES.cemeteries,
+        document.baseURI
+    ).href;
+
+
+const INTERMENTS_CSV_PATH =
+    new URL(
+        SET_FILES.interments,
+        document.baseURI
+    ).href;
+
+
+// ============================================================
+// GET CEMETERY ID FROM URL
+// ============================================================
+
+const urlParameters =
+    new URLSearchParams(
+        window.location.search
+    );
+
+
+const cemeteryID =
+    urlParameters.get("id");
+
+
+// ============================================================
+// START PAGE
+// ============================================================
+
+if (!cemeteryID) {
+
+    document.getElementById(
+        "cemetery-information"
+    ).innerHTML =
+        '<p class="error">No cemetery ID was provided.</p>';
+
+} else {
+
+    loadCemetery();
+
+}
+
+
+// ============================================================
+// LOAD CEMETERY INFORMATION
+// ============================================================
+
+function loadCemetery() {
+
+    Papa.parse(
+        CEMETERY_CSV_PATH,
+        {
+
+            download: true,
+
+            header: true,
+
+            skipEmptyLines: true,
+
+            complete: function(results) {
+
+
+                const cemetery =
+                    results.data.find(
+                        function(row) {
+
+                            return (
+
+                                String(row.ID).trim()
+
+                                ===
+
+                                String(cemeteryID).trim()
+
+                            );
+
+                        }
+                    );
+
+
+                // ------------------------------------------------
+                // CEMETERY NOT FOUND
+                // ------------------------------------------------
+
+                if (!cemetery) {
+
+                    document.getElementById(
+                        "cemetery-information"
+                    ).innerHTML =
+                        '<p class="error">Cemetery not found.</p>';
+
+                    return;
+
+                }
+
+
+                // ------------------------------------------------
+                // CEMETERY NAME
+                // ------------------------------------------------
+
+                document.getElementById(
+                    "cemetery-name"
+                ).textContent =
+
+                    cemetery.NAME
+                    ||
+                    "N/A";
+
+
+                // ------------------------------------------------
+                // CEMETERY INFORMATION
+                // ------------------------------------------------
+
+                document.getElementById(
+                    "cemetery-information"
+                ).innerHTML = `
+
+                    <div class="field">
+
+                        <span class="label">
+                            Alternate Name:
+                        </span>
+
+                        ${cemetery["OTHER NAMES"] || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Township:
+                        </span>
+
+                        ${cemetery.TOWNSHIP || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Established:
+                        </span>
+
+                        ${cemetery["EST."] || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Map Location:
+                        </span>
+
+                        ${cemetery["MAP LOCATION"] || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Grave Count:
+                        </span>
+
+                        ${cemetery.COUNT || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Approximate Size:
+                        </span>
+
+                        ${cemEsc(cemetery["APPROXIMATE SIZE"] || cemetery.SIZE) || "N/A"}
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Condition:
+                        </span>
+
+                        ${cemEsc(({ "0": "Extreme Damage or Lost", "1": "Poor", "2": "Fair", "3": "Good" })[String(cemetery.CONDITION).trim()] || cemetery.CONDITION) || "N/A"}
+
+                    </div>
+
+                    ${String(cemetery.HAZARDS).trim() === "1" ? `
+                    <div class="field">
+                        <span class="label">Hazards:</span>
+                        ${cemEsc(cemetery.HAZARD_DETAILS) || "Yes"}
+                    </div>` : ""}
+
+                    ${String(cemetery.FENCE).trim() === "1" ? `
+                    <div class="field">
+                        <span class="label">Fence:</span>
+                        ${cemEsc(cemetery.FENCE_TYPES) || "Yes"}
+                    </div>` : ""}
+
+
+                    <div class="field">
+
+                        <span class="label">
+                            Notes:
+                        </span>
+
+                        ${cemEsc(cemetery.NOTES || cemetery.PUBLIC_NOTES) || "N/A"}
+
+                    </div>
+
+                `;
+
+
+                // ------------------------------------------------
+                // LOAD PHOTOS
+                // ------------------------------------------------
+
+                window.cemeteryRow = cemetery;
+                loadPhotos();
+
+
+                // ------------------------------------------------
+                // LOAD INTERMENTS
+                // ------------------------------------------------
+
+                loadInterments();
+
+            }
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// LOAD CEMETERY PHOTOS
+// ============================================================
+
+function cemEsc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function photoNum(p) { const m = /-(\d)\.[a-z]+$/i.exec(p); return m ? +m[1] : 1; }
+function photoCaption(p) {
+    const r = window.cemeteryRow || {}, n = photoNum(p);
+    return String(r["PHOTO" + n + "_CAPTION"] || "").trim() || (n === 1 ? "Entrance" : "");
+}
+function loadPhotos() {
+
+
+    const container =
+        document.getElementById(
+            "cemetery-photos"
+        );
+
+
+   // --------------------------------------------------------
+// PHOTO FILE NAMES
+//
+// First photo:
+// FC0031.jpg
+// FC0031.png
+//
+// Additional photos:
+// FC0031-2.jpg
+// FC0031-2.png
+// FC0031-3.webp
+// etc.
+// --------------------------------------------------------
+
+const extensions = ["jpg"];   // the editor always saves .jpg; other names belong in the PHOTOS column
+
+
+// Photos are looked for one at a time: .jpg first (what the editor saves), the other types only if .jpg is missing,
+// and the search stops at the first number with no photo. A cemetery with no photos costs 5 quick checks, not 30.
+const validPhotos = [];
+const MAX_PHOTOS = 6;
+
+function photoPathFor(i, ext) {
+    const suffix = i === 0 ? "" : `-${i + 1}`;
+    return `${SET_PATHS.base}${SET_PATHS.cemeteries}${encodeURIComponent(cemeteryID)}${suffix}.${ext}`;
+}
+function probe(path) {
+    return new Promise(function (resolve) {
+        const image = new Image();
+        image.onload = function () { resolve(true); };
+        image.onerror = function () { resolve(false); };
+        image.src = path;
+    });
+}
+(async function findPhotos() {
+    // The PHOTOS column (filled in by the editor) names the real files: use it and don't guess
+    const listed = String((window.cemeteryRow || {}).PHOTOS || "").split(/[;|]/).map(function (n) { return n.trim(); }).filter(Boolean);
+    if (listed.length) {
+        listed.slice(0, MAX_PHOTOS).forEach(function (n) { validPhotos.push(SET_PATHS.base + SET_PATHS.cemeteries + n); });
+        displayPhotos();
+        return;
+    }
+    for (let i = 0; i < MAX_PHOTOS; i++) {
+        let found = null;
+        for (const ext of extensions) {
+            const path = photoPathFor(i, ext);
+            if (await probe(path)) { found = path; break; }
+        }
+        if (!found) { break; }
+        validPhotos.push(found);
+    }
+    displayPhotos();
+})();
+
+    // --------------------------------------------------------
+    // DISPLAY PHOTOS
+    // --------------------------------------------------------
+
+    function displayPhotos() {
+
+
+        if (
+            validPhotos.length
+            ===
+            0
+        ) {
+
+            container.innerHTML =
+                "<p>No cemetery photos currently available.</p>";
+
+            return;
+
+        }
+
+
+        container.innerHTML =
+
+            validPhotos.slice().sort(function (a, b) { return photoNum(a) - photoNum(b); }).map(
+                function(photoPath) {
+
+
+                    return `
+
+                        <figure style="margin:0 0 12px;display:inline-block;max-width:100%"><img src="${photoPath}" alt="${photoCaption(photoPath) || 'Cemetery photograph'}" class="cemetery-photo" onclick="openLightbox('${photoPath}')"><figcaption style="font-size:13px;color:var(--text-muted);margin-top:6px">${photoCaption(photoPath)}</figcaption></figure>
+
+                    `;
+
+
+                }
+            ).join("");
+
+
+    }
+
+}
+
+
+// ============================================================
+// PHOTO LIGHTBOX
+// ============================================================
+
+const lightbox =
+    document.getElementById(
+        "photo-lightbox"
+    );
+
+
+const lightboxImage =
+    document.getElementById(
+        "lightbox-image"
+    );
+
+
+// ============================================================
+// OPEN LIGHTBOX
+// ============================================================
+
+function openLightbox(
+    photoPath
+) {
+
+
+    lightboxImage.src =
+        photoPath;
+
+
+    lightbox.style.display =
+        "flex";
+
+
+}
+
+
+// ============================================================
+// CLOSE LIGHTBOX
+// ============================================================
+
+function closeLightbox() {
+
+
+    lightbox.style.display =
+        "none";
+
+
+    lightboxImage.src =
+        "";
+
+
+}
+
+
+// ============================================================
+// CLOSE BY TAPPING IMAGE
+// ============================================================
+
+lightboxImage.addEventListener(
+    "click",
+    function(event) {
+
+
+        event.stopPropagation();
+
+
+        closeLightbox();
+
+
+    }
+);
+
+
+// ============================================================
+// CLOSE BY TAPPING DARK BACKGROUND
+// ============================================================
+
+lightbox.addEventListener(
+    "click",
+    function() {
+
+
+        closeLightbox();
+
+
+    }
+);
+
+
+// ============================================================
+// CLOSE WITH ESCAPE KEY
+// ============================================================
+
+document.addEventListener(
+    "keydown",
+    function(event) {
+
+
+        if (
+            event.key
+            ===
+            "Escape"
+        ) {
+
+            closeLightbox();
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// LOAD INTERMENTS
+// ============================================================
+
+function loadInterments() {
+
+    Papa.parse(
+        INTERMENTS_CSV_PATH,
+        {
+
+            download: true,
+
+            header: true,
+
+            skipEmptyLines: true,
+
+            complete: function(results) {
+
+
+                const cemeteryInterments =
+                    results.data.filter(
+                        function(row) {
+
+
+                            return (
+
+                                String(
+                                    row.CEMETERY_ID
+                                ).trim()
+
+                                ===
+
+                                String(
+                                    cemeteryID
+                                ).trim()
+
+                            );
+
+
+                        }
+                    );
+
+
+                displayInterments(
+                    cemeteryInterments
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+// ============================================================
+// DISPLAY INTERMENTS
+// ============================================================
+
+function displayInterments(
+    interments
+) {
+
+
+    const container =
+        document.getElementById(
+            "interments"
+        );
+
+
+    // --------------------------------------------------------
+    // NO RECORDS
+    // --------------------------------------------------------
+
+    if (
+        interments.length
+        ===
+        0
+    ) {
+
+        container.innerHTML =
+            "<p>No interment records found.</p>";
+
+        return;
+
+    }
+
+
+    // --------------------------------------------------------
+    // DISPLAY RECORDS
+    // --------------------------------------------------------
+
+    container.innerHTML =
+
+        interments.map(
+            function(row) {
+
+                // ------------------------------------------------
+                // GRAVE PHOTO
+                //
+                // Uses MARKER_ID:
+                // M-202-007
+                //
+                // Looks for:
+                // photos/gravepics/M-202-007-1.jpg
+                // ------------------------------------------------
+
+                const markerID =
+                    String(
+                        row.MARKER_ID
+                        ||
+                        ""
+                    ).trim();
+
+
+                const gravePhoto =
+                    markerID
+                        ? `${SET_PATHS.base}${SET_PATHS.graves}${encodeURIComponent(markerID)}-1.jpg`
+                        : "";
+                // ------------------------------------------------
+                // NAME
+                // ------------------------------------------------
+
+                const firstName =
+                    row["FIRST NAME"]
+                    ||
+                    "N/A";
+
+
+                const lastName =
+                    row["LAST NAME"]
+                    ||
+                    "N/A";
+
+
+                // ------------------------------------------------
+                // VETERAN STATUS
+                // ------------------------------------------------
+
+                const veteranValue =
+                    String(
+                        row.VETERAN
+                    ).trim();
+
+
+                let veteranText =
+                    "N/A";
+
+
+                if (
+                    veteranValue
+                    ===
+                    "1"
+                ) {
+
+                    veteranText =
+                        "Yes";
+
+                }
+
+                else if (
+                    veteranValue
+                    ===
+                    "0"
+                ) {
+
+                    veteranText =
+                        "No";
+
+                }
+
+
+                // ------------------------------------------------
+                // VETERAN ICON
+                // ------------------------------------------------
+
+                const veteranIcon =
+
+                    veteranValue
+                    ===
+                    "1"
+
+                        ? `
+
+                            <img
+                                src="veticon.svg"
+                                alt="Veteran"
+                                class="veteran-icon"
+                                title="Veteran"
+                            >
+
+                          `
+
+                        : "";
+
+
+                // ------------------------------------------------
+                // VETERAN DETAILS
+                // ------------------------------------------------
+
+                let veteranDetails =
+                    "";
+
+
+                if (
+
+                    veteranValue
+                    ===
+                    "1"
+
+                    &&
+
+                    String(
+                        row["VET DETAILS"]
+                    ).trim()
+                    !==
+                    ""
+
+                ) {
+
+                    veteranDetails = `
+
+                        <div class="veteran-details">
+
+                            ${row["VET DETAILS"]}
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                // ------------------------------------------------
+                // WAR
+                //
+                // Only shown when the person is a veteran and
+                // the WAR field contains a value.
+                // ------------------------------------------------
+
+                let warText =
+                    "";
+
+
+                if (
+
+                    veteranValue
+                    ===
+                    "1"
+
+                    &&
+
+                    String(
+                        row.WAR
+                    ).trim()
+                    !==
+                    ""
+
+                ) {
+
+                    warText = `
+
+                        <div class="veteran-details">
+
+                            ${row.WAR}
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                // ------------------------------------------------
+                // PIONEER STATUS
+                // ------------------------------------------------
+
+                const pioneerValue =
+                    String(
+                        row.PIONEER
+                    ).trim();
+
+
+                let pioneerText =
+                    "N/A";
+
+
+                if (
+                    pioneerValue
+                    ===
+                    "1"
+                ) {
+
+                    pioneerText =
+                        "Yes";
+
+                }
+
+                else if (
+                    pioneerValue
+                    ===
+                    "0"
+                ) {
+
+                    pioneerText =
+                        "No";
+
+                }
+
+
+                // ------------------------------------------------
+                // PIONEER ICON
+                // ------------------------------------------------
+
+                const pioneerIcon =
+
+                    pioneerValue
+                    ===
+                    "1"
+
+                        ? `
+
+                            <img
+                                src="pioneericon.png"
+                                alt="Pioneer"
+                                class="pioneer-icon"
+                                title="Pioneer"
+                            >
+
+                          `
+
+                        : "";
+
+
+                // ------------------------------------------------
+                // RETURN INTERMENT
+                // ------------------------------------------------
+
+               return `
+
+    <div class="interment">
+
+        <div class="interment-with-photo">
+
+            <div class="interment-details">
+
+                <div class="person-name">
+
+                            <span class="person-name-left">
+
+                                ${pioneerIcon}
+
+                                ${firstName} ${lastName}
+
+                            </span>
+
+                            ${veteranIcon}
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Birth:
+                            </span>
+
+                            <span>
+                                ${row.BIRTH || "N/A"}
+                            </span>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Death:
+                            </span>
+
+                            <span>
+                                ${row.DEATH || "N/A"}
+                            </span>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Row:
+                            </span>
+
+                            <span>
+                                ${row.ROW || "N/A"}
+                            </span>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Plot:
+                            </span>
+
+                            <span>
+                                ${row.PLOT || "N/A"}
+                            </span>
+
+                        </div>
+
+                        ${row.STONE_TYPE ? `
+                        <div class="field">
+                            <span class="label">Stone Type:</span>
+                            <span>${cemEsc(row.STONE_TYPE)}</span>
+                        </div>` : ""}
+
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Additional Information:
+                            </span>
+
+                            <span>
+                                ${
+                                    row[
+                                        "ADDITIONAL INFORMATION ON STONE"
+                                    ]
+                                    ||
+                                    "N/A"
+                                }
+                            </span>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Veteran:
+                            </span>
+
+                            <span>
+
+                                ${veteranText}
+
+                                ${warText}
+
+                                ${veteranDetails}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <span class="label">
+                                Pioneer:
+                            </span>
+
+                            <span>
+                                ${pioneerText}
+                            </span>
+
+                                              </div>
+
+
+                    </div>
+
+
+                    ${
+                        gravePhoto
+                            ? `
+
+                                <img
+                                    src="${gravePhoto}"
+                                    alt="Grave marker photograph"
+                                    class="grave-list-photo"
+                                    onclick="openGravePhoto('${gravePhoto}')"
+                                    onerror="this.style.display='none';"
+                                >
+
+                              `
+                            : ""
+                    }
+
+
+                </div>
+
+            </div>
+
+        `;
+
+            }
+        ).join("");
+
+
+}
+
+
+</script>
+
+<script>
+// Offline: sw.js keeps a copy of this page and its data so it opens with no signal
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+</script>
+</body>
+
+</html>
