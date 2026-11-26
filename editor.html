@@ -80,11 +80,6 @@ small{color:#6b6258}
     <label>Map Name</label><input id="sname">
     <label>Short Name (Mobile)</label><input id="sshort">
     <label>Cemetery ID Letters (New Cemetery ID System, for example UC001)</label><input id="spre" maxlength="6">
-    <h3>Colors</h3><div id="cols"></div>
-    <h3>Starting View</h3>
-    <small>Zoom and move the map to how you feel visitors should first see it, then press the button.</small>
-    <div class="row"><button id="setview">Use What I'm Looking At Now</button></div>
-    <small id="viewtxt"></small>
     <h3>County or Town Outline</h3>
     <small>Pick a county, town or state and the official US Census outline is fetched for you! It also sets the start view and allowed area based on size.</small>
     <div class="row"><select id="stype"><option value="COUNTY">County</option><option value="PLACE">Town / City</option><option value="STATE">State</option></select><select id="sstate"><option value="">— State —</option><option value="01">AL</option><option value="02">AK</option><option value="04">AZ</option><option value="05">AR</option><option value="06">CA</option><option value="08">CO</option><option value="09">CT</option><option value="10">DE</option><option value="11">DC</option><option value="12">FL</option><option value="13">GA</option><option value="15">HI</option><option value="16">ID</option><option value="17">IL</option><option value="18">IN</option><option value="19">IA</option><option value="20">KS</option><option value="21">KY</option><option value="22">LA</option><option value="23">ME</option><option value="24">MD</option><option value="25">MA</option><option value="26">MI</option><option value="27">MN</option><option value="28">MS</option><option value="29">MO</option><option value="30">MT</option><option value="31">NE</option><option value="32">NV</option><option value="33">NH</option><option value="34">NJ</option><option value="35">NM</option><option value="36">NY</option><option value="37">NC</option><option value="38">ND</option><option value="39">OH</option><option value="40">OK</option><option value="41">OR</option><option value="42">PA</option><option value="44">RI</option><option value="45">SC</option><option value="46">SD</option><option value="47">TN</option><option value="48">TX</option><option value="49">UT</option><option value="50">VT</option><option value="51">VA</option><option value="53">WA</option><option value="54">WV</option><option value="55">WI</option><option value="56">WY</option><option value="60">AS</option><option value="66">GU</option><option value="69">MP</option><option value="72">PR</option><option value="78">VI</option></select></div>
@@ -95,6 +90,11 @@ small{color:#6b6258}
     <small>Visitors can't scroll outside of this red box. The Red Pin is the starting point: Drag it to change it.</small>
     <div class="row"><button id="aedit">Edit Box</button><button id="afit">Fit to Outline</button><button id="aview">Use Screen</button></div>
     <input type="file" id="cfile" accept=".json,.geojson" hidden>
+    <h3>Starting View</h3>
+    <small>Zoom and move the map to how you feel visitors should first see it, then press the button.</small>
+    <div class="row"><button id="setview">Use What I'm Looking At Now</button></div>
+    <small id="viewtxt"></small>
+    <h3>Colors</h3><div id="cols"></div>
     <h3>Historical Overlays</h3>
     <small>Old maps drawn over the base map. Visitors switch them on from the page.</small>
     <div class="list" id="olist"></div>
@@ -145,8 +145,9 @@ const CEMF = [["NAME","Name"],["OTHER_NAMES","Other names"],
   ["RELOCATION_REASON","Why it was relocated","sel",[["","Not recorded"]].concat(REASONS.map(x => [x, x])),isRel],
   ["RELOCATED_TO","Graves moved to","sel",row => [["","Not known / not recorded"]].concat(cems.filter(c => c.ID !== row.ID).map(c => [c.ID, (c.NAME || c.ID) + " (" + c.ID + ")"])),isRel],
   ["LOST_RADIUS","How far it could be from the pin, in feet (draws a shaded circle; a drawn boundary is used instead if there is one)","",null,isLost],
-  ["RELOCATION_YEAR","Year relocated","",null,isRel],["TOWNSHIP","Township"],["PLSS","Section, Township, Range (for example S34, T12N, R12E)"],["ESTABLISHED","Year established"],
+  ["RELOCATION_YEAR","Year relocated","",null,isRel],
   ["ACCESS","Can visitors get in?","sel",[["","Unknown"]].concat(ACC.map(a => [a[0], a[2]]))],
+  ["TOWNSHIP","Township"],["PLSS","Section, Township, Range (for example S34, T12N, R12E)"],["ESTABLISHED","Year established"],
   ["ACTIVE","Still in use?","sel",YN],["VETERANS","Veterans buried here?","sel",YN],["PIONEERS","Pioneers buried here?","sel",YN],
   ["CONDITION","Condition","sel",[["","Not recorded"],["Unknown","Unknown"],["3","Good"],["2","Fair"],["1","Poor"],["0","Extreme damage or lost"]]],
   ["GRAVES_ESTIMATE","Estimated grave count"],["GRAVE_RECORDED","Official grave count (stones recorded)"],["SHAARD_ID","SHAARD ID"],
@@ -524,12 +525,6 @@ function drawCem() {
   else box.append(el("small", { textContent:"Drag the yellow pin on the map to move it." }));
   coordBox(box, r, "cem");
   form(box, r, CEMF, "cem", cemF);
-  hazardBox(box, r);
-  fenceBox(box, r);
-  [["", "Entrance photo (shown first)"], ["-2", "Photo 2"], ["-3", "Photo 3"]].forEach(([sfx, label], i) => {
-    photoBox(box, photoDir("cemeteries") + r.ID + sfx + ".jpg", label, path => notePhoto(r, path));
-    form(box.lastChild, r, [["PHOTO" + (i + 1) + "_CAPTION", "Caption (optional)"]], "cem", cemF);
-  });
 
   const f = holder(sel), b = el("div", { className:"box" }, [el("b", { textContent:"Boundary" })]);
   b.append(el("div", { className:"row" }, [
@@ -555,6 +550,14 @@ function drawCem() {
   en.append(el("button", { textContent:"+ Add entrance", onclick:() => setMode("addEnt", "Click on the map where you want to place this entrance.") }));
   en.append(el("div", {}, [el("small", { textContent:"Main Entrance == Large Green Dot, Side Entrances = Small Light Dot. Drag them to move them around." })]));
   box.append(en);
+
+  // after the boundary and entrances (the tutorial's order): photos, then hazards and fence
+  [["", "Entrance photo (shown first)"], ["-2", "Photo 2"], ["-3", "Photo 3"]].forEach(([sfx, label], i) => {
+    photoBox(box, photoDir("cemeteries") + r.ID + sfx + ".jpg", label, path => notePhoto(r, path));
+    form(box.lastChild, r, [["PHOTO" + (i + 1) + "_CAPTION", "Caption (optional)"]], "cem", cemF);
+  });
+  hazardBox(box, r);
+  fenceBox(box, r);
 
   box.append(el("button", { className:"bad", textContent:"Delete This Cemetery", onclick:() => {
     const n = ints.filter(x => x.CEMETERY_ID === sel).length;
@@ -582,9 +585,10 @@ function drawGrv() {
     box.append(el("h3", { textContent:"Edit grave" }));
     if (ll(selG)) box.append(el("small", { textContent:"Drag the Blue Pin on the map to move it." }));
     else box.append(el("button", { textContent:"Place on map", onclick:() => setMode("putGrave", "Click the map to place this grave.") }));
-    coordBox(box, selG, "ints"); form(box, selG, GRF, "ints", intF); flags(box, selG);
+    coordBox(box, selG, "ints"); form(box, selG, GRF, "ints", intF);
     if (selG.MARKER_ID) box.append(el("button", { className:"go", textContent:"+ Add Another Person to This Stone", onclick:() => addPerson(selG) }),
       el("div", {}, [el("small", { textContent:"Stone " + selG.MARKER_ID + ": " + sameStone(selG).length + " person(s). Moving the pin moves everyone on it." })]));
+    flags(box, selG);
     if (selG.MARKER_ID) photoBox(box, photoDir("graves") + selG.MARKER_ID + "-1.jpg", "Grave photo");
     else box.append(el("small", { textContent:"This grave has no Marker ID, so it can't have a photo yet." }));
     box.append(el("p", {}, [el("button", { className:"bad", textContent:"Delete This Grave", onclick:() => {
