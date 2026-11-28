@@ -138,6 +138,15 @@
         if (metres(mid, [lon, lat]) > FAR_M) add("look", "cem", c, cemTitle(c), "Its boundary is " + dist(metres(mid, [lon, lat])) + " from its map pin");
       }
     });
+
+    // The map's own setup: things a published county site shouldn't be missing (Setup → Map and Look)
+    const set = (typeof S !== "undefined" && S) || {}, ct = set.contact || {};
+    if (!String(set.name || "").trim()) add("fix", "cem", null, "Map setup", "The map has no name (Setup → Map and Look, Map Name)");
+    if (!set.center) add("look", "cem", null, "Map setup", "No starting view saved (Setup → Map and Look, Starting View)");
+    if (!Array.isArray(set.maxBounds)) add("look", "cem", null, "Map setup", "No allowed area set (Setup → Map and Look, Allowed Area)");
+    if (!(ct.name || ct.email || ct.phone)) add("look", "cem", null, "Map setup", "No contact for visitors' questions and corrections (Setup → Map and Look, Contact and Notices)");
+    if (set.inbox && !/^https:\/\//i.test(set.inbox)) add("fix", "cem", null, "Map setup", "The survey inbox address must start with https:// (Setup → Map and Look, Survey Inbox)");
+    if (set.inbox && !/^[A-Z0-9]{1,8}$/.test(String(set.idPrefix || ""))) add("fix", "cem", null, "Map setup", "The Cemetery ID Letters are also the inbox's county code: use 1 to 8 capital letters or numbers (Setup → Map and Look)");
     return out;
   }
 

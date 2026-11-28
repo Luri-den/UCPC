@@ -119,6 +119,8 @@
     outline: { title: "County Outline", text: "Setup → Map and Look, County or Town Outline. Pick County, the state and type the name, then Find. The official Census outline is fetched, and the start view and allowed area are set from it.", find: () => { tab("set"); return pane("sgo") && pane("sgo").parentElement; } },
     area: { title: "Allowed Area and Starting View", text: "Setup → Map and Look, Allowed Area and Starting View. The red box is as far as visitors can scroll; Near Me only works inside it. Fit to Outline sets it from the county. Drag the red pin to change where the map starts.", find: () => { tab("set"); return pane("afit") && pane("afit").parentElement; } },
     colors: { title: "Colors", text: "Setup → Map and Look, Colors. The access colors visitors see on every cemetery dot, the page's own color, and the boundary and grave colors.", find: () => { tab("set"); return pane("cols"); } },
+    contact: { title: "Contact and Notices", text: "Setup → Map and Look, Contact and Notices, after Colors. Who visitors and volunteers contact. It shows in the map's Notices and on the survey page. Laws and Reporting is optional: blank uses standard wording.", find: () => { tab("set"); return pane("ccname"); } },
+    inbox: { title: "Survey Inbox", text: "Setup → Map and Look, Survey Inbox, after Contact and Notices. The address of the county's survey inbox (SETUP.md explains how to make one). Leave it blank until the inbox exists.", find: () => { tab("set"); return pane("sinbox"); } },
     overlays: { title: "Historical Overlays", text: "Setup → Map and Look, at the bottom. Old county maps laid over today's. Add one, then drag its corners until the roads line up.", find: () => { tab("set"); return pane("oadd"); } },
     addcem: { title: "Add a Cemetery", text: "Cemeteries tab, under the list. Press + Add Cemetery, then click the map where its main entrance or middle is.", find: () => { tab("cem"); return pane("cadd"); } },
     status: { title: "Status: In Place, Abandoned, Lost or Relocated", text: "The cemetery's form, first question. Lost means the exact spot is unknown: give a distance in feet or draw the suspected area as its boundary. Relocated means the graves were moved: pick where to and why.", find: () => { if (!needCem()) return null; tab("cem"); return labelFor(pane("cdet"), /^Status/); } },
@@ -147,7 +149,8 @@
     grave: () => G().ints.length > 0,
     graves5: () => G().ints.length >= 5,
     photo: () => (typeof photos !== "undefined" && photos.size > 0) || G().cems.some(r => String(r.PHOTOS || "").trim()),
-    published: () => !!store.get("published", 0)
+    published: () => !!store.get("published", 0),
+    contact: () => { const c = (G().S && G().S.contact) || {}; return !!(c.name || c.email || c.phone); }
   };
   const STEPS = [
     { part: "Your County", title: "Welcome to the Map Editor",
@@ -161,6 +164,8 @@
       task: () => ["Press Fit to Outline (or Edit Box to drag it).", has.area, "area"] },
     { part: "Your County", title: "Colors", body: () => "<p><b>Where:</b> the next section, Colors.</p><p>Each cemetery dot is colored by <b>who can get in</b>, and every color also gets a mark so it works for color-blind visitors: Public (no mark), Permission Needed (bar), Private (slash), Inaccessible (X). Unknown stays gray.</p><p><b>Page Header</b> is the map's own color: buttons, the badge and the record pages.</p>",
       task: () => null, show: "colors" },
+    { part: "Your County", title: "Contact and Notices", body: () => "<p><b>Where:</b> the next section, Contact and Notices.</p><p>Who visitors and volunteers should contact with questions or corrections, usually the commission or its chair. It shows in the map's <b>Notices</b> and on the survey page. Use a group email if you can, not a personal phone.</p><p><b>Laws and Reporting</b> is optional. Left blank, Indiana maps get Indiana's law and reporting steps, and maps elsewhere get general wording. If your state has its own rules, write them here.</p><p>Below it, <b>Survey Inbox</b> is where volunteers' surveys go. Leave it blank until the inbox is set up.</p>",
+      task: () => ["Add a contact name, email or phone.", has.contact, "contact"] },
     { part: "Your First Cemetery", title: "Add a Cemetery", body: () => "<p><b>Where:</b> the <b>Cemeteries</b> tab, under the list.</p><p>Press <b>+ Add Cemetery</b>, then click the map where it is: its main entrance or the middle. An ID is made from your county's letters (like FC001).</p><p>Already have cemeteries? Pick one from the list instead.</p>",
       task: () => ["On the Cemeteries tab, add a cemetery, or pick one.", () => has.cem() && !!G().sel, "addcem"] },
     { part: "Your First Cemetery", title: "Status and Access", body: () => "<p><b>Where:</b> the cemetery's form. Status comes first, with Can Visitors Get In? right after it.</p><ul><li><b>Status</b>: In Place, Abandoned, <b>Lost</b> (exact spot unknown: give a distance in feet or draw the suspected area) or <b>Relocated</b> (graves moved: say where and why).</li><li><b>Can visitors get in?</b> sets the dot's color and mark. If you don't know, leave it Unknown rather than guess.</li><li><b>Official count</b> is stones counted; <b>Estimated</b> is plots suspected.</li></ul><p>The <b>?</b> beside a field explains it right there.</p>",
@@ -302,7 +307,13 @@
     [/^Stone Type/, "What the marker is. The two Above Ground types make the map marker a square."],
     [/^Writing on the stone/, "Type it as it reads, worn letters and all. Use [?] for letters you can't make out."],
     [/^Born$|^Died$/, "A full date if you have it, or just the year. Four-digit years are needed for the year sliders and the data check."],
-    [/^Cemetery ID Letters/, "The letters every new cemetery ID starts with, like FC for Franklin County. Existing IDs never change."]
+    [/^Contact Name or Group/, "Usually the commission or the person in charge of the survey. Shown to visitors in Notices and on the survey page."],
+    [/^Contact Email/, "Shown to the public, so use a group or office address if you have one."],
+    [/^Contact Phone/, "Optional, and shown to the public. Leave it blank rather than use a personal number."],
+    [/^Laws and Reporting/, "Optional. Blank uses Indiana's wording for Indiana maps and general wording elsewhere. Leave a blank line between paragraphs."],
+    [/^Survey Inbox Address/, "The Cloudflare inbox address, starting with https://. The Cemetery ID Letters above are the county code the inbox knows this map by."],
+    [/^Spam Check Site Key/, "Optional. Cloudflare Turnstile's site key. Only fill this in if the inbox has the matching TURNSTILE_SECRET; then public stories show a spam check."],
+    [/^Cemetery ID Letters/, "The letters every new cemetery ID starts with, like FC for Franklin County. Existing IDs never change. They are also the county code the survey inbox uses, so only letters and numbers."]
   ];
   const SECHELP = [
     [/^Hazards/, "Dangers volunteers and visitors should know about. They show as a red warning icon on the card."],
@@ -310,6 +321,8 @@
     [/^Boundary/, "The cemetery's outline, drawn on the map. For a Lost cemetery, draw the area where it's believed to be instead."],
     [/^Entrances/, "Main entrances show as big green dots, side ones as small light dots. Drag them on the map to move them."],
     [/^More (grave )?details/, "Fields that are filled in less often. They're tucked away, not gone."],
+    [/^Contact and Notices$/, "Who visitors contact, and the law and reporting text shown in the map's Notices."],
+    [/^Survey Inbox$/, "Where surveys and stories are sent for review. Set it up once per county (see SETUP.md)."],
     [/^Colors$/, "Access colors for the cemetery dots, the page's own color, and the boundary, county and grave colors."],
     [/^Starting View$/, "Where the map opens for visitors. Zoom and move the map, then press the button."],
     [/^County or Town Outline$/, "The official Census outline. Finding it also sets the starting view and allowed area."],

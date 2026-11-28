@@ -1227,26 +1227,23 @@ html[data-theme="night"] .sm-play small{color:var(--text-muted)}
         <h3>Protecting and Respecting</h3>
         <p>
             Please do not disturb, move, remove, or damage any marker, stone, or other
-            feature. Even if you mean well, Indiana law protects cemeteries and there are
-            people trying to document and survey many sites. Please contact the DNR or
-            a local representative if anything is amiss.
+            feature. Even if you mean well, cemeteries are protected by law and there are
+            people trying to document and survey many sites.
         </p>
-        <p>
-            If you find human remains, or think you may have found human remains,
-            leave them undisturbed and report them right away to the County Coroner,
-            the DNR Division of Law Enforcement, and the DNR Division of Historic
-            Preservation &amp; Archaeology. Indiana law (IC 14-21-1-27) requires the DNR
-            to be notified within two business days.
-        </p>
+        <!-- Filled in by the page: the editor's "Laws and Reporting" text, Indiana's wording for Indiana maps,
+             or general wording everywhere else -->
+        <div id="notice-law"></div>
 
         <h3>About This Information</h3>
         <p>
             This is a work in progress. Records come from both historical and ongoing
             surveys, so they may be incomplete or contain errors.
             Locations should always be taken as approximate and must not be used for legal,
-            boundary, or property purposes. Contact information and correction information
-            will be added when the site is published.
+            boundary, or property purposes.
         </p>
+
+        <h3>Questions and Corrections</h3>
+        <p id="notice-contact"></p>
 
         <button id="close-notices" type="button">I Understand</button>
 
@@ -1332,6 +1329,51 @@ const MAP_BOUNDS = SET.maxBounds || null;   // null = the visitor can pan anywhe
         if (brand) { brand.textContent = SET.shortName; }
     }
 
+    // Notices: state law wording and who to contact
+    const lawBox = document.getElementById("notice-law");
+    if (lawBox) {
+        const custom = SET.notices && String(SET.notices.law || "").trim();
+        const c = SET.center;
+        const indiana = !!(c && c[0] > -88.1 && c[0] < -84.78 && c[1] > 37.77 && c[1] < 41.77);
+        const paragraphs = custom ? custom.split(/\n\s*\n/) : indiana ? [
+            "Indiana law protects cemeteries. Please contact the Indiana DNR or a local representative if anything is amiss.",
+            "If you find human remains, or think you may have found human remains, leave them undisturbed and report them right away to the County Coroner, the DNR Division of Law Enforcement, and the DNR Division of Historic Preservation & Archaeology. Indiana law (IC 14-21-1-27) requires the DNR to be notified within two business days."
+        ] : [
+            "If anything is amiss, contact your state's historic preservation office or local law enforcement.",
+            "If you find human remains, or think you may have found human remains, leave them undisturbed and report them right away to local law enforcement or the county coroner."
+        ];
+        paragraphs.forEach(function (text) {
+            const para = document.createElement("p");
+            para.textContent = text.trim();
+            lawBox.appendChild(para);
+        });
+    }
+    const contactBox = document.getElementById("notice-contact");
+    const contact = SET.contact || {};
+    const canSuggest = !!String(SET.inbox || "").trim();   // the Suggest a Correction button only exists when there is an inbox
+    if (contactBox && !(contact.name || contact.email || contact.phone)) {
+        contactBox.textContent = canSuggest
+            ? "To report a mistake, use Suggest a Correction on any cemetery or grave card."
+            : "Contact details for this map haven't been added yet.";
+    }
+    if (contactBox && (contact.name || contact.email || contact.phone)) {
+        contactBox.textContent = "Questions, or something to correct? Contact ";
+        const bits = [];
+        if (contact.name) { bits.push(document.createTextNode(contact.name)); }
+        if (contact.email) {
+            const mail = document.createElement("a");
+            mail.href = "mailto:" + contact.email;
+            mail.textContent = contact.email;
+            bits.push(mail);
+        }
+        if (contact.phone) { bits.push(document.createTextNode(contact.phone)); }
+        bits.forEach(function (node, i) {
+            if (i) { contactBox.appendChild(document.createTextNode(" · ")); }
+            contactBox.appendChild(node);
+        });
+        contactBox.appendChild(document.createTextNode(canSuggest ? ". You can also use Suggest a Correction on any cemetery or grave card." : "."));
+    }
+
     // Legend dots: Public, With permission, Private, Inaccessible, Unknown
     const keys = ["public", "permission", "private", "inaccessible", "unknown"];
     document.querySelectorAll("#legend-content .legend-circle").forEach(function (dot, i) {
@@ -1340,13 +1382,21 @@ const MAP_BOUNDS = SET.maxBounds || null;   // null = the visitor can pan anywhe
 })();
 
 const DEFAULT_CENTER = SET.center || [-98.5, 39.8];   // no settings yet: the middle of the US
+// Indiana's free state aerial photos are sharper than the national ones, but only cover Indiana.
+// They are used automatically when the map starts inside Indiana; settings.json "localImagery": false turns them off.
+const USE_INDIANA_IMAGERY = (function () {
+    if (SET.localImagery === false) { return false; }
+    const c = SET.center;
+    return !!(c && c[0] > -88.1 && c[0] < -84.78 && c[1] > 37.77 && c[1] < 41.77);
+})();
 const DEFAULT_ZOOM = SET.zoom || (SET.center ? 11 : 4);
 
 const map = new maplibregl.Map({
     container: "map",
     style: {
         version: 8,
-        glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",   // fonts for text labels (entrance names)
+        // No glyph (font) server: entrance names are drawn as small pictures in this page (see makeLabelImage),
+        // so the map never depends on an outside font service.
         sources: {
 
             "osm-tiles": {
@@ -1387,6 +1437,38 @@ const map = new maplibregl.Map({
     center: DEFAULT_CENTER,
     maxBounds: MAP_BOUNDS,
     maxZoom: 30
+});
+
+// Text labels on the map (entrance names) are drawn here as pictures, in the page's own font.
+// This replaces a font server: nothing outside this site is needed for labels to show.
+function makeLabelImage(text) {
+    const ratio = 2, size = 11 * ratio, pad = 3 * ratio, halo = 3 * ratio;
+    const font = "600 " + size + "px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+    const measure = document.createElement("canvas").getContext("2d");
+    measure.font = font;
+    const label = String(text).slice(0, 40);
+    const width = Math.ceil(measure.measureText(label).width) + pad * 2 + halo;
+    const height = size + pad * 2 + halo;
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    ctx.font = font;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = halo;
+    ctx.strokeStyle = "#ffffff";
+    ctx.strokeText(label, width / 2, height / 2);
+    ctx.fillStyle = "#463a2d";
+    ctx.fillText(label, width / 2, height / 2);
+    return { image: ctx.getImageData(0, 0, width, height), ratio: ratio };
+}
+map.on("styleimagemissing", function (e) {
+    if (!e.id || e.id.indexOf("label:") !== 0 || map.hasImage(e.id)) { return; }
+    try {
+        const made = makeLabelImage(e.id.slice(6));
+        map.addImage(e.id, made.image, { pixelRatio: made.ratio });
+    } catch (err) { /* a label that can't be drawn is simply left off */ }
 });
 
 
@@ -2618,7 +2700,7 @@ function setBasemap(name) {
     const aerial = name === "aerial";
     setLayerVisibility("osm-layer", aerial ? "none" : "visible");
     setLayerVisibility("usgs-layer", aerial ? "visible" : "none");
-    setLayerVisibility("indiana-layer", aerial ? "visible" : "none");
+    setLayerVisibility("indiana-layer", aerial && USE_INDIANA_IMAGERY ? "visible" : "none");
 
     document.querySelectorAll(".basemap-option").forEach(function (button) {
         const isActive = button.dataset.basemap === (aerial ? "aerial" : "street");
@@ -5636,8 +5718,7 @@ map.on("load", function () {
     map.addSource("relocation-lines", { type: "geojson", data: EMPTY_COLLECTION });
     map.addLayer({ id: "relocation-lines-layer", type: "line", source: "relocation-lines",
         paint: { "line-color": "#2563eb", "line-width": 2.5, "line-dasharray": [2, 2], "line-opacity": 0.85 } });
-    // Labels get their own copy of the data: if the label font fails to load, only the words are lost,
-    // never the entrance icons (a shared source would drop both).
+    // Labels get their own copy of the data, so a label that can't be drawn never takes the entrance icon with it.
     map.addSource("cemetery-features-labels", {
         type: "geojson",
         data: EMPTY_COLLECTION
@@ -5673,18 +5754,12 @@ map.on("load", function () {
         source: "cemetery-features-labels",
         layout: {
             visibility: "none",
-            "text-field": ["coalesce", ["get", "LABEL"], "Entrance"],
-            "text-font": ["Noto Sans Regular"],   // a font the glyph server above actually has
-            "text-size": 11,
-            "text-offset": [0, 1.45],
-            "text-anchor": "top",
-            "text-allow-overlap": false,   // two entrances close together: show one label, not a jumble
-            "text-optional": true
-        },
-        paint: {
-            "text-color": "#463a2d",
-            "text-halo-color": "#ffffff",
-            "text-halo-width": 1.5
+            // Each label is a picture named "label:<text>", drawn on demand by makeLabelImage
+            "icon-image": ["concat", "label:", ["coalesce", ["get", "LABEL"], "Entrance"]],
+            "icon-anchor": "top",
+            "icon-offset": [0, 16],
+            "icon-allow-overlap": false,   // two entrances close together: show one label, not a jumble
+            "icon-ignore-placement": false
         }
     });
 

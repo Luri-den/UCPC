@@ -14,6 +14,35 @@
   const SETTINGS = (typeof SET !== "undefined" && SET) || {};
   const AREA = String(SETTINGS.idPrefix || SETTINGS.shortName || "").toUpperCase();
   const INBOX = String(SETTINGS.inbox || "").replace(/\/+$/, "");
+  /* Spam check for public stories and corrections: Cloudflare Turnstile, only when settings.json has
+     "turnstileSiteKey" (the inbox then needs the matching TURNSTILE_SECRET). Without a key nothing is shown. */
+  const spam = (function () {
+    const KEY = String(SETTINGS.turnstileSiteKey || "").trim(), widgets = {}, tokens = {};
+    let loading = null, failed = false;
+    function load() {
+      if (window.turnstile) return Promise.resolve();
+      if (!loading) loading = new Promise(function (ok, bad) {
+        const s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+        s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+      });
+      return loading;
+    }
+    return {
+      show: function (slot) {
+        if (!KEY || widgets[slot] !== undefined) return;
+        widgets[slot] = null;
+        load().then(function () {
+          widgets[slot] = window.turnstile.render("#" + slot, { sitekey: KEY,
+            callback: function (tk) { tokens[slot] = tk; }, "expired-callback": function () { tokens[slot] = ""; } });
+        }).catch(function () { delete widgets[slot]; failed = true; loading = null; });
+      },
+      ready: function (slot) { return !KEY || !!tokens[slot]; },
+      failed: function () { return failed; },
+      token: function (slot) { return KEY ? tokens[slot] || "" : undefined; },
+      reset: function (slot) { tokens[slot] = ""; try { if (window.turnstile && widgets[slot] != null) window.turnstile.reset(widgets[slot]); } catch (e) {} }
+    };
+  })();
   const FILE = (SETTINGS.files && SETTINGS.files.stories) || "stories.csv";
   const H = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const key = s => String(s == null ? "" : s).trim().toLowerCase();
@@ -41,6 +70,7 @@
   .stm label{display:block;font-weight:600;margin:12px 0 4px}
   .stm input[type=text],.stm input[type=email],.stm textarea,.stm select{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #b9b1a3;border-radius:8px}
   .stm textarea{min-height:140px;resize:vertical}
+  .stm .st-ts:not(:empty){margin:12px 0 4px}
   .stm .hint{font-size:.85em;color:#5f574c;font-weight:400;margin:2px 0 0}
   .stm .chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:14px}
   .stm .chk input{margin-top:4px;width:20px;height:20px;flex:none}
@@ -284,10 +314,10 @@
   modal.innerHTML = `<div class="box">
     <h2 id="st-title">Share a story or memory</h2><p class="hint" id="st-about"></p>
     <label for="st-text">Your story, memory or information <span aria-hidden="true">*</span></label>
-    <textarea id="st-text" maxlength="8000" placeholder="She kept bees behind the house on the old Liberty road..."></textarea>
+    <textarea id="st-text" maxlength="8000" placeholder="She kept bees behind the house on the old county road..."></textarea>
     <label for="st-type">What kind is it?</label>
     <select id="st-type"><option>Family story</option><option>Personal memory</option><option>Documented (from a record or newspaper)</option></select>
-    <div id="st-srcwrap" hidden><label for="st-src">Where is it from?</label><input type="text" id="st-src" maxlength="300" placeholder="Liberty Herald, June 3, 1901"></div>
+    <div id="st-srcwrap" hidden><label for="st-src">Where is it from?</label><input type="text" id="st-src" maxlength="300" placeholder="The county newspaper, June 3, 1901"></div>
     <label for="st-name">Your name</label><input type="text" id="st-name" maxlength="120" autocomplete="name"><p class="hint">Shown with the story. Leave blank to share anonymously.</p>
     <label for="st-conn">Your connection</label><input type="text" id="st-conn" maxlength="120" placeholder="Great-granddaughter, neighbor, historian…">
     <label for="st-teller">Who told it, if not you</label><input type="text" id="st-teller" maxlength="120">
@@ -297,6 +327,7 @@
     <label for="st-contact">Email or phone (optional)</label><input type="text" id="st-contact" maxlength="160" autocomplete="email"><p class="hint">Only the county's reviewer sees this, in case they have a question. It is never shown.</p>
     <label class="chk"><input type="checkbox" id="st-consent"><span>I have the right to share this, including permission from anyone recorded or quoted, and I agree it may be shown on this site and kept in the county archive.</span></label>
     <p class="hint">A volunteer reviews every story before it appears. Stories about living people, or with private details, may be kept in the archive without being shown.</p>
+    <div class="st-ts" id="st-ts"></div>
     <div class="row"><button type="button" id="st-cancel">Cancel</button><button type="button" class="go" id="st-send">Send</button></div>
     <div class="msg" id="st-msg" role="status" aria-live="polite"></div></div>`;
   document.body.append(modal);
@@ -348,7 +379,7 @@
     $("st-contact").value = d.contact || ""; $("st-src").value = d.source || ""; $("st-link").value = d.link || ""; $("st-consent").checked = false; $("st-photo").value = ""; $("st-thumb").hidden = true;
     $("st-type").value = d.type || "Family story"; $("st-srcwrap").hidden = !/^Documented/.test($("st-type").value);
     $("st-send").disabled = false; say("");
-    modal.hidden = false; $("st-text").focus();
+    modal.hidden = false; $("st-text").focus(); spam.show("st-ts");
   }
   function closeForm() { saveDraft(); modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   function fields() { return { text: $("st-text").value.trim(), type: $("st-type").value, source: $("st-src").value.trim(), name: $("st-name").value.trim(), connection: $("st-conn").value.trim(), teller: $("st-teller").value.trim(), link: $("st-link").value.trim(), contact: $("st-contact").value.trim() }; }
@@ -361,16 +392,17 @@
     if (f.link && window.StoryMedia) { const c = StoryMedia.check(f.link); if (c.bad.length || !c.ok.length) { say("That link doesn't look right. It should start with https://, like a YouTube address.", true); $("st-link").focus(); return; } }
     if (!$("st-consent").checked) { say("Please tick the permission box.", true); $("st-consent").focus(); return; }
     if (!navigator.onLine) { saveDraft(); say("You're offline. Your story is saved on this device. Open this form again when you have signal and press Send.", true); return; }
+    if (!spam.ready("st-ts")) { saveDraft(); say(spam.failed() ? "The spam check couldn't load. Your story is saved on this device. Check your connection (or turn off an ad blocker for this site), then open the form again." : "Please finish the spam check above the Send button.", true); return; }
     const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     const media = [], data = Object.assign({}, f, { consent: true, cemetery: target.cemetery || (target.type === "cemetery" ? target.id : ""), person: target.person || "", label: target.label || "", page: location.href.split("?")[0] });
     if (photoData) { const m = /^data:([^;]+);base64,(.*)$/.exec(photoData); if (m) { media.push({ mime: m[1], data: m[2] }); data.photo = "media:0"; } }
     if (audioData) { media.push(audioData); data.audio = "media:" + (media.length - 1); }
     $("st-send").disabled = true; say("Sending…");
     try {
-      const r = await fetch(INBOX + "/" + AREA + "/story", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, kind: "story", target: { type: target.type, id: target.id }, data, media, created: new Date().toISOString(), submitter: f.name }) });
+      const r = await fetch(INBOX + "/" + AREA + "/story", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, kind: "story", target: { type: target.type, id: target.id }, data, media, created: new Date().toISOString(), submitter: f.name, turnstile: spam.token("st-ts") }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { try { localStorage.removeItem(draftKey()); } catch (e) {} say("Thank you! A volunteer will review your story before it appears."); setTimeout(function () { modal.hidden = true; }, 2600); }
-      else { $("st-send").disabled = false; say(j.error || "The story couldn't be sent. Please try again.", true); }
+      if (r.ok && j.ok) { spam.reset("st-ts"); try { localStorage.removeItem(draftKey()); } catch (e) {} say("Thank you! A volunteer will review your story before it appears."); setTimeout(function () { modal.hidden = true; }, 2600); }
+      else { $("st-send").disabled = false; spam.reset("st-ts"); say(j.error || "The story couldn't be sent. Please try again.", true); }
     } catch (e) { $("st-send").disabled = false; saveDraft(); say("No connection to the inbox. Your story is saved on this device; try again in a moment.", true); }
   });
 
@@ -383,7 +415,7 @@
     '<label for="cr-how">How do you know? *</label><textarea id="cr-how" maxlength="1500" placeholder="For example: I read the stone in 2025, or it is in the family Bible, or the death certificate says so"></textarea>' +
     '<label for="cr-name">Your name *</label><input type="text" id="cr-name" maxlength="100">' +
     '<label for="cr-contact">Email or phone (optional, only the reviewer sees it)</label><input type="text" id="cr-contact" maxlength="150">' +
-    '<div class="msg" id="cr-msg" role="status"></div><div class="row"><button type="button" id="cr-cancel">Cancel</button><button type="button" class="go" id="cr-send">Send</button></div></div>';
+    '<div class="st-ts" id="cr-ts"></div><div class="msg" id="cr-msg" role="status"></div><div class="row"><button type="button" id="cr-cancel">Cancel</button><button type="button" class="go" id="cr-send">Send</button></div></div>';
   document.body.appendChild(fix);
   const cf = id => document.getElementById(id);
   let fixTarget = null;
@@ -391,7 +423,7 @@
     fixTarget = t; ["cr-what", "cr-should", "cr-how", "cr-msg"].forEach(id => { const e = cf(id); if (e.tagName === "DIV") e.textContent = ""; else e.value = ""; });
     cf("cr-for").textContent = "About: " + (t.label || t.id) + ". A volunteer checks every correction before anything changes.";
     try { cf("cr-name").value = localStorage.getItem("story:name") || cf("cr-name").value; } catch (e) {}
-    fix.hidden = false; cf("cr-send").disabled = false; cf("cr-what").focus();
+    fix.hidden = false; cf("cr-send").disabled = false; cf("cr-what").focus(); spam.show("cr-ts");
   }
   cf("cr-cancel").onclick = () => { fix.hidden = true; };
   cf("cr-send").onclick = async () => {
@@ -400,16 +432,17 @@
     if (!what && !should) return err("Say what is wrong, or what it should say.");
     if (!how) { cf("cr-how").focus(); return err("Please say how you know. It helps the reviewer check it."); }
     if (!name) { cf("cr-name").focus(); return err("Please add your name."); }
+    if (!spam.ready("cr-ts")) return err(spam.failed() ? "The spam check couldn't load. Check your connection (or turn off an ad blocker for this site), then open this form again." : "Please finish the spam check above the Send button.");
     const t = fixTarget, id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
     const data = { type: "correction", what, should, how, name, contact: cf("cr-contact").value.trim(), consent: true,
       text: "Correction: " + (what || "") + (should ? " \u2192 " + should : "") + ". How they know: " + how,
       cemetery: t.cemetery || (t.type === "cemetery" ? t.id : ""), person: t.person || "", label: t.label || "", page: location.href.split("?")[0] };
     cf("cr-send").disabled = true; m.textContent = "Sending\u2026"; m.className = "msg";
     try {
-      const r = await fetch(INBOX + "/" + AREA + "/story", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, kind: "story", target: { type: t.type, id: t.id }, data, media: [], created: new Date().toISOString(), submitter: name }) });
+      const r = await fetch(INBOX + "/" + AREA + "/story", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, kind: "story", target: { type: t.type, id: t.id }, data, media: [], created: new Date().toISOString(), submitter: name, turnstile: spam.token("cr-ts") }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { m.textContent = "Thank you! A volunteer will check it."; m.className = "msg ok"; setTimeout(() => { fix.hidden = true; }, 2200); }
-      else { cf("cr-send").disabled = false; err(j.error || "It couldn't be sent. Please try again."); }
+      if (r.ok && j.ok) { spam.reset("cr-ts"); m.textContent = "Thank you! A volunteer will check it."; m.className = "msg ok"; setTimeout(() => { fix.hidden = true; }, 2200); }
+      else { cf("cr-send").disabled = false; spam.reset("cr-ts"); err(j.error || "It couldn't be sent. Please try again."); }
     } catch (e) { cf("cr-send").disabled = false; err("No connection right now. Please try again in a moment."); }
   };
 })();

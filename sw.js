@@ -9,7 +9,7 @@
    With a working signal nobody is shown an old page; the kept copy is only used when the site does not answer within a few seconds.
    To clear everything it has kept, change VERSION and publish.
 */
-const VERSION = "v2";
+const VERSION = "v3";
 // Every name starts with this site's own folder (e.g. /FCPC/), so county sites that share one address
 // (like you.github.io/FCPC and you.github.io/UCPC) never clear each other's offline copies.
 const SCOPE = new URL(self.registration.scope).pathname;

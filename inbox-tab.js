@@ -99,7 +99,7 @@
 
   /* ---------- talking to the inbox ---------- */
   async function call(path, opts) {
-    const k = getKey(); if (!inbox()) throw new Error("No inbox address. Add \"inbox\" to settings.json.");
+    const k = getKey(); if (!inbox()) throw new Error("No inbox address. Add it in Setup → Map and Look, Survey Inbox.");
     if (!k) throw new Error("Enter the lead key first.");
     const r = await fetch(inbox() + "/" + area() + path, Object.assign({}, opts, { headers: Object.assign({ "X-Lead-Key": k }, (opts && opts.headers) || {}) }));
     if (r.status === 403) throw new Error("The inbox refused the lead key for " + area() + ". Use Forget Lead Key below and type it again (just the phrase, no braces or quotes).");
@@ -116,7 +116,7 @@
       if (!me) { try { const w = await (await call("/whoami")).json(); if (w.ok) me = { role: w.role, name: w.name }; } catch (e) {} }
       lastCheck = new Date(); lastError = ""; if (current && !items.includes(current)) current = items.find(i => i.id === current.id) || null;
       badge(); if (!quiet) say(items.length ? items.length + " new addition" + (items.length === 1 ? "" : "s") + " waiting." : "Nothing new in the inbox.");
-    } catch (e) { lastError = (e && e.message === "Failed to fetch") ? "Couldn't reach the inbox at " + inbox() + ". Check the \"inbox\" address in settings.json and your internet connection." : String(e && e.message || e); if (!quiet) say(lastError); }
+    } catch (e) { lastError = (e && e.message === "Failed to fetch") ? "Couldn't reach the inbox at " + inbox() + ". Check the Survey Inbox address (Setup → Map and Look) and your internet connection." : String(e && e.message || e); if (!quiet) say(lastError); }
     draw();
   }
   async function mark(ids, status, purge) {
@@ -241,7 +241,7 @@
     pane.textContent = "";
     const k = getKey();
     pane.append(el("h3", { textContent: "New additions" }));
-    if (!inbox()) { pane.append(el("p", {}, [el("small", { textContent: "This map has no inbox address yet. Add \"inbox\" to settings.json (for example https://survey-inbox.yourname.workers.dev)." })])); return importRow(); }
+    if (!inbox()) { pane.append(el("p", {}, [el("small", { textContent: "This map has no inbox address yet. Add it in Setup → Map and Look, Survey Inbox (for example https://survey-inbox.yourname.workers.dev). SETUP.md explains how to make an inbox." })])); return importRow(); }
     if (!k) {
       const i = el("input", { type: "password", placeholder: "Lead key", autocomplete: "off" });
       pane.append(el("small", { textContent: "Type this county's lead key once. It stays in this browser only." }), i,
